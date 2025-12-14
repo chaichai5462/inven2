@@ -1,0 +1,2055 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Inventory Management System</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: #333;
+        min-height: 100vh;
+      }
+
+      /* Auth Pages */
+      .auth-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        padding: 20px;
+      }
+
+      .auth-box {
+        background: white;
+        border-radius: 15px;
+        padding: 40px;
+        max-width: 450px;
+        width: 100%;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      }
+
+      .auth-logo {
+        text-align: center;
+        font-size: 48px;
+        margin-bottom: 10px;
+      }
+
+      .auth-title {
+        text-align: center;
+        font-size: 28px;
+        color: #2c3e50;
+        margin-bottom: 30px;
+      }
+
+      .alert {
+        padding: 12px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        display: none;
+      }
+
+      .alert.show {
+        display: block;
+      }
+
+      .alert-success {
+        background: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+      }
+
+      .alert-error {
+        background: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+      }
+
+      /* Main App */
+      .app-container {
+        display: none;
+      }
+
+      .app-container.active {
+        display: flex;
+      }
+
+      .container {
+        display: flex;
+        min-height: 100vh;
+        width: 100%;
+      }
+
+      .sidebar {
+        width: 250px;
+        background: #2c3e50;
+        color: white;
+        padding: 20px 0;
+        position: fixed;
+        height: 100vh;
+        overflow-y: auto;
+      }
+
+      .logo {
+        padding: 0 20px 30px;
+        font-size: 24px;
+        font-weight: bold;
+        border-bottom: 1px solid #34495e;
+      }
+
+      .user-profile {
+        padding: 20px;
+        border-bottom: 1px solid #34495e;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .user-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: #3498db;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+      }
+
+      .user-details {
+        flex: 1;
+      }
+
+      .user-name {
+        font-weight: bold;
+        font-size: 14px;
+      }
+
+      .user-role {
+        font-size: 12px;
+        color: #95a5a6;
+      }
+
+      .nav-menu {
+        list-style: none;
+        padding: 20px 0;
+      }
+
+      .nav-item {
+        padding: 15px 20px;
+        cursor: pointer;
+        transition: background 0.3s;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .nav-item:hover,
+      .nav-item.active {
+        background: #34495e;
+      }
+
+      .nav-icon {
+        font-size: 18px;
+      }
+
+      .main-content {
+        flex: 1;
+        margin-left: 250px;
+        padding: 30px;
+        background: #f5f7fa;
+      }
+
+      .header {
+        background: white;
+        padding: 20px 30px;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        margin-bottom: 30px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .header h1 {
+        color: #2c3e50;
+        font-size: 28px;
+      }
+
+      .header-actions {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+
+      .dashboard-cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+      }
+
+      .card {
+        background: white;
+        padding: 25px;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s;
+      }
+
+      .card:hover {
+        transform: translateY(-5px);
+      }
+
+      .card-title {
+        color: #7f8c8d;
+        font-size: 14px;
+        margin-bottom: 10px;
+      }
+
+      .card-value {
+        font-size: 32px;
+        font-weight: bold;
+        color: #2c3e50;
+      }
+
+      .card.warning .card-value {
+        color: #e74c3c;
+      }
+
+      .card.success .card-value {
+        color: #27ae60;
+      }
+
+      .card.info .card-value {
+        color: #3498db;
+      }
+
+      .content-section {
+        display: none;
+      }
+
+      .content-section.active {
+        display: block;
+      }
+
+      .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+      }
+
+      .section-header h2 {
+        color: #2c3e50;
+        font-size: 24px;
+      }
+
+      .btn {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 14px;
+        transition: all 0.3s;
+        font-weight: 500;
+      }
+
+      .btn-primary {
+        background: #3498db;
+        color: white;
+      }
+
+      .btn-primary:hover {
+        background: #2980b9;
+      }
+
+      .btn-success {
+        background: #27ae60;
+        color: white;
+      }
+
+      .btn-success:hover {
+        background: #229954;
+      }
+
+      .btn-danger {
+        background: #e74c3c;
+        color: white;
+      }
+
+      .btn-danger:hover {
+        background: #c0392b;
+      }
+
+      .btn-secondary {
+        background: #95a5a6;
+        color: white;
+      }
+
+      .btn-secondary:hover {
+        background: #7f8c8d;
+      }
+
+      .btn-sm {
+        padding: 6px 12px;
+        font-size: 12px;
+      }
+
+      .btn-full {
+        width: 100%;
+      }
+
+      .table-container {
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      thead {
+        background: #ecf0f1;
+      }
+
+      th,
+      td {
+        padding: 15px;
+        text-align: left;
+        border-bottom: 1px solid #ecf0f1;
+      }
+
+      th {
+        font-weight: 600;
+        color: #2c3e50;
+      }
+
+      tr:hover {
+        background: #f8f9fa;
+      }
+
+      .badge {
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .badge-success {
+        background: #d4edda;
+        color: #155724;
+      }
+
+      .badge-warning {
+        background: #fff3cd;
+        color: #856404;
+      }
+
+      .badge-danger {
+        background: #f8d7da;
+        color: #721c24;
+      }
+
+      .badge-info {
+        background: #d1ecf1;
+        color: #0c5460;
+      }
+
+      .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .modal.active {
+        display: flex;
+      }
+
+      .modal-content {
+        background: white;
+        border-radius: 10px;
+        padding: 30px;
+        max-width: 600px;
+        width: 90%;
+        max-height: 90vh;
+        overflow-y: auto;
+      }
+
+      .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+      }
+
+      .modal-header h3 {
+        color: #2c3e50;
+      }
+
+      .close-btn {
+        font-size: 28px;
+        cursor: pointer;
+        color: #7f8c8d;
+      }
+
+      .close-btn:hover {
+        color: #2c3e50;
+      }
+
+      .form-group {
+        margin-bottom: 20px;
+      }
+
+      .form-group label {
+        display: block;
+        margin-bottom: 5px;
+        color: #2c3e50;
+        font-weight: 500;
+      }
+
+      .form-group input,
+      .form-group select,
+      .form-group textarea {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        font-size: 14px;
+      }
+
+      .form-group input:focus,
+      .form-group select:focus,
+      .form-group textarea:focus {
+        outline: none;
+        border-color: #3498db;
+      }
+
+      .form-actions {
+        display: flex;
+        gap: 10px;
+        justify-content: flex-end;
+        margin-top: 20px;
+      }
+
+      .search-bar {
+        padding: 10px 15px;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        width: 300px;
+        font-size: 14px;
+      }
+
+      .spinner {
+        border: 3px solid #f3f3f3;
+        border-top: 3px solid #3498db;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        animation: spin 1s linear infinite;
+        margin: 50px auto;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      .action-buttons {
+        display: flex;
+        gap: 5px;
+      }
+
+      .low-stock {
+        color: #e74c3c;
+        font-weight: bold;
+      }
+
+      .text-link {
+        color: #3498db;
+        cursor: pointer;
+        text-decoration: none;
+      }
+
+      .text-link:hover {
+        text-decoration: underline;
+      }
+
+      .text-center {
+        text-align: center;
+      }
+
+      .activity-log {
+        background: white;
+        border-radius: 10px;
+        padding: 20px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      }
+
+      .activity-item {
+        padding: 15px;
+        border-bottom: 1px solid #ecf0f1;
+        display: flex;
+        gap: 15px;
+      }
+
+      .activity-item:last-child {
+        border-bottom: none;
+      }
+
+      .activity-icon {
+        font-size: 24px;
+      }
+
+      .activity-details {
+        flex: 1;
+      }
+
+      .activity-action {
+        font-weight: 600;
+        color: #2c3e50;
+      }
+
+      .activity-time {
+        font-size: 12px;
+        color: #7f8c8d;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Login Page -->
+    <div id="loginPage" class="auth-container">
+      <div class="auth-box">
+        <div class="auth-logo">📦</div>
+        <h2 class="auth-title">Inventory System</h2>
+
+        <div
+          id="connection-status"
+          style="
+            padding: 10px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+            text-align: center;
+            display: none;
+          "
+        >
+          <span id="connection-text"></span>
+        </div>
+
+        <div id="loginAlert" class="alert"></div>
+
+        <form id="loginForm" onsubmit="handleLogin(event)">
+          <div class="form-group">
+            <label>Username</label>
+            <input
+              type="text"
+              id="login-username"
+              required
+              autocomplete="username"
+            />
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input
+              type="password"
+              id="login-password"
+              required
+              autocomplete="current-password"
+            />
+          </div>
+          <button type="submit" class="btn btn-primary btn-full">Login</button>
+        </form>
+
+        <p class="text-center" style="margin-top: 20px">
+          Don't have an account?
+          <a href="#" class="text-link" onclick="showRegister()"
+            >Register here</a
+          >
+        </p>
+      </div>
+    </div>
+
+    <!-- Register Page -->
+    <div id="registerPage" class="auth-container" style="display: none">
+      <div class="auth-box">
+        <div class="auth-logo">📦</div>
+        <h2 class="auth-title">Create Account</h2>
+
+        <div id="registerAlert" class="alert"></div>
+
+        <form id="registerForm" onsubmit="handleRegister(event)">
+          <div class="form-group">
+            <label>First Name *</label>
+            <input type="text" id="reg-firstname" required />
+          </div>
+          <div class="form-group">
+            <label>Last Name *</label>
+            <input type="text" id="reg-lastname" required />
+          </div>
+          <div class="form-group">
+            <label>Username *</label>
+            <input
+              type="text"
+              id="reg-username"
+              required
+              autocomplete="username"
+            />
+          </div>
+          <div class="form-group">
+            <label>Email *</label>
+            <input type="email" id="reg-email" required autocomplete="email" />
+          </div>
+          <div class="form-group">
+            <label>Password * (min 6 characters)</label>
+            <input
+              type="password"
+              id="reg-password"
+              required
+              minlength="6"
+              autocomplete="new-password"
+            />
+          </div>
+          <div class="form-group">
+            <label>Confirm Password *</label>
+            <input
+              type="password"
+              id="reg-password-confirm"
+              required
+              minlength="6"
+              autocomplete="new-password"
+            />
+          </div>
+          <button type="submit" class="btn btn-success btn-full">
+            Register
+          </button>
+        </form>
+
+        <p class="text-center" style="margin-top: 20px">
+          Already have an account?
+          <a href="#" class="text-link" onclick="showLogin()">Login here</a>
+        </p>
+      </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="appContainer" class="app-container">
+      <div class="container">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+          <div class="logo">📦 Inventory System</div>
+
+          <div class="user-profile">
+            <div class="user-avatar" id="userAvatar">A</div>
+            <div class="user-details">
+              <div class="user-name" id="userName">Loading...</div>
+              <div class="user-role" id="userRole">User</div>
+            </div>
+          </div>
+
+          <ul class="nav-menu">
+            <li class="nav-item active" onclick="showSection('dashboard')">
+              <span class="nav-icon">📊</span>
+              <span>Dashboard</span>
+            </li>
+            <li class="nav-item" onclick="showSection('products')">
+              <span class="nav-icon">📦</span>
+              <span>Products</span>
+            </li>
+            <li class="nav-item" onclick="showSection('inventory')">
+              <span class="nav-icon">📋</span>
+              <span>Inventory</span>
+            </li>
+            <li class="nav-item" onclick="showSection('sales')">
+              <span class="nav-icon">💰</span>
+              <span>Sales Orders</span>
+            </li>
+            <li class="nav-item" onclick="showSection('customers')">
+              <span class="nav-icon">👥</span>
+              <span>Customers</span>
+            </li>
+            <li class="nav-item" onclick="showSection('suppliers')">
+              <span class="nav-icon">🏭</span>
+              <span>Suppliers</span>
+            </li>
+            <li class="nav-item" onclick="showSection('activity')">
+              <span class="nav-icon">📜</span>
+              <span>Activity Log</span>
+            </li>
+            <li class="nav-item" onclick="showSection('settings')">
+              <span class="nav-icon">⚙️</span>
+              <span>Settings</span>
+            </li>
+            <li
+              class="nav-item"
+              onclick="handleLogout()"
+              style="margin-top: 20px; border-top: 1px solid #34495e"
+            >
+              <span class="nav-icon">🚪</span>
+              <span>Logout</span>
+            </li>
+          </ul>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+          <div class="header">
+            <h1 id="page-title">Dashboard</h1>
+            <div class="header-actions">
+              <span id="currentTime"></span>
+            </div>
+          </div>
+
+          <!-- Dashboard Section -->
+          <div id="dashboard" class="content-section active">
+            <div class="dashboard-cards">
+              <div class="card info">
+                <div class="card-title">Total Products</div>
+                <div class="card-value" id="total-products">0</div>
+              </div>
+              <div class="card success">
+                <div class="card-title">Inventory Value</div>
+                <div class="card-value" id="inventory-value">$0</div>
+              </div>
+              <div class="card warning">
+                <div class="card-title">Low Stock Items</div>
+                <div class="card-value" id="low-stock">0</div>
+              </div>
+              <div class="card">
+                <div class="card-title">Pending Orders</div>
+                <div class="card-value" id="pending-orders">0</div>
+              </div>
+            </div>
+
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th colspan="5" style="background: white; padding: 20px">
+                      <h3>Low Stock Alert</h3>
+                    </th>
+                  </tr>
+                  <tr>
+                    <th>Product</th>
+                    <th>SKU</th>
+                    <th>Current Stock</th>
+                    <th>Reorder Level</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="low-stock-table">
+                  <tr>
+                    <td colspan="5"><div class="spinner"></div></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="activity-log" style="margin-top: 30px">
+              <h3 style="margin-bottom: 20px">Recent Activity</h3>
+              <div id="recent-activity">
+                <div class="spinner"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Products Section -->
+          <div id="products" class="content-section">
+            <div class="section-header">
+              <h2>Products</h2>
+              <div>
+                <input
+                  type="text"
+                  class="search-bar"
+                  placeholder="Search products..."
+                  id="product-search"
+                />
+                <button class="btn btn-primary" onclick="openProductModal()">
+                  + Add Product
+                </button>
+              </div>
+            </div>
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>SKU</th>
+                    <th>Cost Price</th>
+                    <th>Unit Price</th>
+                    <th>Stock</th>
+                    <th>Reorder Level</th>
+                    <th>Created By</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="products-table">
+                  <tr>
+                    <td colspan="8"><div class="spinner"></div></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Inventory Section -->
+          <div id="inventory" class="content-section">
+            <div class="section-header">
+              <h2>Inventory Management</h2>
+            </div>
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Product</th>
+                    <th>SKU</th>
+                    <th>Current Stock</th>
+                    <th>Reorder Level</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="inventory-table">
+                  <tr>
+                    <td colspan="6"><div class="spinner"></div></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Sales Orders Section -->
+          <div id="sales" class="content-section">
+            <div class="section-header">
+              <h2>Sales Orders</h2>
+              <button class="btn btn-primary" onclick="openSalesModal()">
+                + New Order
+              </button>
+            </div>
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Order #</th>
+                    <th>Customer</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                    <th>Created By</th>
+                  </tr>
+                </thead>
+                <tbody id="sales-table">
+                  <tr>
+                    <td colspan="6"><div class="spinner"></div></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Customers Section -->
+          <div id="customers" class="content-section">
+            <div class="section-header">
+              <h2>Customers</h2>
+              <button class="btn btn-primary" onclick="openCustomerModal()">
+                + Add Customer
+              </button>
+            </div>
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>City</th>
+                    <th>Created</th>
+                  </tr>
+                </thead>
+                <tbody id="customers-table">
+                  <tr>
+                    <td colspan="5"><div class="spinner"></div></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Suppliers Section -->
+          <div id="suppliers" class="content-section">
+            <div class="section-header">
+              <h2>Suppliers</h2>
+            </div>
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>City</th>
+                  </tr>
+                </thead>
+                <tbody id="suppliers-table">
+                  <tr>
+                    <td colspan="4"><div class="spinner"></div></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Activity Log Section -->
+          <div id="activity" class="content-section">
+            <div class="section-header">
+              <h2>Activity Log</h2>
+            </div>
+            <div class="activity-log">
+              <div id="activity-logs">
+                <div class="spinner"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Settings Section -->
+          <div id="settings" class="content-section">
+            <div class="section-header">
+              <h2>Settings</h2>
+            </div>
+            <div class="card">
+              <h3 style="margin-bottom: 20px">Change Password</h3>
+              <div id="passwordAlert" class="alert"></div>
+              <form id="passwordForm" onsubmit="handlePasswordChange(event)">
+                <div class="form-group">
+                  <label>Current Password</label>
+                  <input
+                    type="password"
+                    id="current-password"
+                    required
+                    autocomplete="current-password"
+                  />
+                </div>
+                <div class="form-group">
+                  <label>New Password</label>
+                  <input
+                    type="password"
+                    id="new-password"
+                    required
+                    minlength="6"
+                    autocomplete="new-password"
+                  />
+                </div>
+                <div class="form-group">
+                  <label>Confirm New Password</label>
+                  <input
+                    type="password"
+                    id="confirm-password"
+                    required
+                    minlength="6"
+                    autocomplete="new-password"
+                  />
+                </div>
+                <button type="submit" class="btn btn-primary">
+                  Change Password
+                </button>
+              </form>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <!-- Product Modal -->
+    <div id="productModal" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 id="product-modal-title">Add Product</h3>
+          <span class="close-btn" onclick="closeProductModal()">&times;</span>
+        </div>
+        <form id="productForm" onsubmit="saveProduct(event)">
+          <input type="hidden" id="product-id" />
+          <div class="form-group">
+            <label>Product Name *</label>
+            <input type="text" id="product-name" required />
+          </div>
+          <div class="form-group">
+            <label>SKU *</label>
+            <input type="text" id="product-sku" required />
+          </div>
+          <div class="form-group">
+            <label>Cost Price *</label>
+            <input type="number" step="0.01" id="product-cost" required />
+          </div>
+          <div class="form-group">
+            <label>Unit Price *</label>
+            <input type="number" step="0.01" id="product-price" required />
+          </div>
+          <div class="form-group">
+            <label>Initial Stock</label>
+            <input type="number" id="product-stock" value="0" />
+          </div>
+          <div class="form-group">
+            <label>Reorder Level</label>
+            <input type="number" id="product-reorder" value="10" />
+          </div>
+          <div class="form-group">
+            <label>Warehouse</label>
+            <select id="product-warehouse">
+              <option value="1">Main Warehouse</option>
+              <option value="2">West Coast DC</option>
+            </select>
+          </div>
+          <div class="form-actions">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              onclick="closeProductModal()"
+            >
+              Cancel
+            </button>
+            <button type="submit" class="btn btn-primary">Save Product</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Sales Order Modal -->
+    <div id="salesModal" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>New Sales Order</h3>
+          <span class="close-btn" onclick="closeSalesModal()">&times;</span>
+        </div>
+        <form id="salesForm" onsubmit="saveSalesOrder(event)">
+          <div class="form-group">
+            <label>Customer *</label>
+            <select id="sales-customer" required>
+              <option value="">Select Customer</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Total Amount *</label>
+            <input type="number" step="0.01" id="sales-total" required />
+          </div>
+          <div class="form-group">
+            <label>Status</label>
+            <select id="sales-status">
+              <option value="Pending">Pending</option>
+              <option value="Confirmed">Confirmed</option>
+              <option value="Shipped">Shipped</option>
+              <option value="Delivered">Delivered</option>
+            </select>
+          </div>
+          <div class="form-actions">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              onclick="closeSalesModal()"
+            >
+              Cancel
+            </button>
+            <button type="submit" class="btn btn-primary">Create Order</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Customer Modal -->
+    <div id="customerModal" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Add Customer</h3>
+          <span class="close-btn" onclick="closeCustomerModal()">&times;</span>
+        </div>
+        <form id="customerForm" onsubmit="saveCustomer(event)">
+          <div class="form-group">
+            <label>Customer Name *</label>
+            <input type="text" id="customer-name" required />
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="customer-email" />
+          </div>
+          <div class="form-group">
+            <label>Phone</label>
+            <input type="tel" id="customer-phone" />
+          </div>
+          <div class="form-group">
+            <label>City</label>
+            <input type="text" id="customer-city" />
+          </div>
+          <div class="form-group">
+            <label>Address</label>
+            <textarea id="customer-address" rows="3"></textarea>
+          </div>
+          <div class="form-actions">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              onclick="closeCustomerModal()"
+            >
+              Cancel
+            </button>
+            <button type="submit" class="btn btn-primary">Save Customer</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      // Detect if running from Flask or Live Server
+      const isFlaskServed = window.location.port === "5000";
+      const API_URL = "http://localhost:5000/api";
+
+      // Show warning if not served by Flask
+      if (!isFlaskServed && window.location.protocol === "http:") {
+        console.warn("⚠️ WARNING: You are not accessing via Flask server!");
+        console.warn("👉 Please open: http://localhost:5000");
+        console.warn("❌ Current URL:", window.location.href);
+
+        // Show visual warning
+        setTimeout(() => {
+          if (
+            confirm(
+              "⚠️ WRONG URL!\n\nYou must access via:\nhttp://localhost:5000\n\nClick OK to redirect now."
+            )
+          ) {
+            window.location.href = "http://localhost:5000";
+          }
+        }, 1000);
+      }
+
+      let currentUser = null;
+
+      // Helper function to check if backend is reachable
+      async function checkBackendConnection() {
+        try {
+          const response = await fetch("http://localhost:5000/", {
+            method: "HEAD",
+            mode: "no-cors",
+          });
+          return true;
+        } catch (error) {
+          console.error(
+            "❌ Cannot connect to backend at http://localhost:5000"
+          );
+          console.error("Make sure Flask server is running: python app.py");
+          return false;
+        }
+      }
+
+      // Check authentication on load
+      document.addEventListener("DOMContentLoaded", () => {
+        checkAuth();
+        updateClock();
+        setInterval(updateClock, 1000);
+      });
+
+      function updateClock() {
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString();
+        const clockEl = document.getElementById("currentTime");
+        if (clockEl) clockEl.textContent = timeStr;
+      }
+
+      async function checkAuth() {
+        try {
+          const response = await fetch(`${API_URL}/auth/check`, {
+            credentials: "include",
+          });
+
+          if (!response.ok) {
+            console.log("Not authenticated - showing login page");
+            showLogin();
+            return;
+          }
+
+          const data = await response.json();
+
+          if (data.authenticated) {
+            console.log("User is authenticated:", data.user);
+            currentUser = data.user;
+            showApp();
+            updateUserProfile();
+            loadDashboard();
+          } else {
+            console.log("Not authenticated - showing login page");
+            showLogin();
+          }
+        } catch (error) {
+          console.log(
+            "Auth check error (expected on first load):",
+            error.message
+          );
+          showLogin();
+        }
+      }
+
+      function showLogin() {
+        document.getElementById("loginPage").style.display = "flex";
+        document.getElementById("registerPage").style.display = "none";
+        document.getElementById("appContainer").classList.remove("active");
+        document.body.style.background =
+          "linear-gradient(135deg, #667eea 0%, #764ba2 100%)";
+
+        // Test backend connection
+        testBackendConnection();
+      }
+
+      async function testBackendConnection() {
+        const statusDiv = document.getElementById("connection-status");
+        const statusText = document.getElementById("connection-text");
+
+        statusDiv.style.display = "block";
+        statusDiv.style.background = "#fff3cd";
+        statusDiv.style.color = "#856404";
+        statusText.textContent = "🔄 Checking server connection...";
+
+        try {
+          const response = await fetch(`${API_URL}/dashboard`, {
+            credentials: "include",
+          });
+
+          // Any response (even 401) means server is up
+          statusDiv.style.background = "#d4edda";
+          statusDiv.style.color = "#155724";
+          statusText.textContent = "✅ Server connected";
+
+          setTimeout(() => {
+            statusDiv.style.display = "none";
+          }, 3000);
+        } catch (error) {
+          statusDiv.style.background = "#f8d7da";
+          statusDiv.style.color = "#721c24";
+          statusText.innerHTML =
+            "❌ Cannot connect to server!<br><small>Make sure Flask is running on port 5000</small>";
+
+          console.error("Backend connection failed:", error);
+        }
+      }
+
+      function showRegister() {
+        document.getElementById("loginPage").style.display = "none";
+        document.getElementById("registerPage").style.display = "flex";
+        document.getElementById("appContainer").classList.remove("active");
+      }
+
+      function showApp() {
+        document.getElementById("loginPage").style.display = "none";
+        document.getElementById("registerPage").style.display = "none";
+        document.getElementById("appContainer").classList.add("active");
+        document.body.style.background = "#f5f7fa";
+      }
+
+      function updateUserProfile() {
+        if (currentUser) {
+          const avatar = document.getElementById("userAvatar");
+          const userName = document.getElementById("userName");
+          const userRole = document.getElementById("userRole");
+
+          avatar.textContent = currentUser.first_name.charAt(0).toUpperCase();
+          userName.textContent = `${currentUser.first_name} ${currentUser.last_name}`;
+          userRole.textContent =
+            currentUser.role.charAt(0).toUpperCase() +
+            currentUser.role.slice(1);
+        }
+      }
+
+      // Authentication handlers
+      async function handleLogin(event) {
+        event.preventDefault();
+
+        const username = document.getElementById("login-username").value;
+        const password = document.getElementById("login-password").value;
+
+        // Show loading state
+        const loginBtn = event.target.querySelector('button[type="submit"]');
+        const originalText = loginBtn.textContent;
+        loginBtn.textContent = "Logging in...";
+        loginBtn.disabled = true;
+
+        try {
+          const response = await fetch(`${API_URL}/auth/login`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+            body: JSON.stringify({ username, password }),
+          });
+
+          const data = await response.json();
+
+          console.log("Login response:", data); // Debug log
+
+          if (data.success) {
+            currentUser = data.user;
+            console.log("User logged in:", currentUser); // Debug log
+
+            // Show success message
+            showAlert(
+              "loginAlert",
+              "Login successful! Redirecting...",
+              "success"
+            );
+
+            // Wait a moment then show app
+            setTimeout(() => {
+              showApp();
+              updateUserProfile();
+              loadDashboard();
+            }, 500);
+          } else {
+            showAlert("loginAlert", data.error, "error");
+            loginBtn.textContent = originalText;
+            loginBtn.disabled = false;
+          }
+        } catch (error) {
+          console.error("Login error:", error);
+          showAlert(
+            "loginAlert",
+            "Login failed. Please check your connection.",
+            "error"
+          );
+          loginBtn.textContent = originalText;
+          loginBtn.disabled = false;
+        }
+      }
+
+      async function handleRegister(event) {
+        event.preventDefault();
+
+        const password = document.getElementById("reg-password").value;
+        const confirmPassword = document.getElementById(
+          "reg-password-confirm"
+        ).value;
+
+        if (password !== confirmPassword) {
+          showAlert("registerAlert", "Passwords do not match", "error");
+          return;
+        }
+
+        const userData = {
+          username: document.getElementById("reg-username").value,
+          email: document.getElementById("reg-email").value,
+          password: password,
+          first_name: document.getElementById("reg-firstname").value,
+          last_name: document.getElementById("reg-lastname").value,
+        };
+
+        try {
+          const response = await fetch(`${API_URL}/auth/register`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(userData),
+          });
+
+          const data = await response.json();
+
+          if (data.success) {
+            showAlert("registerAlert", data.message, "success");
+            setTimeout(() => {
+              showLogin();
+              document.getElementById("login-username").value =
+                userData.username;
+            }, 2000);
+          } else {
+            showAlert("registerAlert", data.error, "error");
+          }
+        } catch (error) {
+          console.error("Registration error:", error);
+          showAlert(
+            "registerAlert",
+            "Registration failed. Please try again.",
+            "error"
+          );
+        }
+      }
+
+      async function handleLogout() {
+        try {
+          await fetch(`${API_URL}/auth/logout`, {
+            method: "POST",
+            credentials: "include",
+          });
+
+          currentUser = null;
+          showLogin();
+        } catch (error) {
+          console.error("Logout error:", error);
+        }
+      }
+
+      async function handlePasswordChange(event) {
+        event.preventDefault();
+
+        const currentPassword =
+          document.getElementById("current-password").value;
+        const newPassword = document.getElementById("new-password").value;
+        const confirmPassword =
+          document.getElementById("confirm-password").value;
+
+        if (newPassword !== confirmPassword) {
+          showAlert("passwordAlert", "New passwords do not match", "error");
+          return;
+        }
+
+        try {
+          const response = await fetch(`${API_URL}/auth/change-password`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+            body: JSON.stringify({
+              current_password: currentPassword,
+              new_password: newPassword,
+            }),
+          });
+
+          const data = await response.json();
+
+          if (data.success) {
+            showAlert("passwordAlert", data.message, "success");
+            document.getElementById("passwordForm").reset();
+          } else {
+            showAlert("passwordAlert", data.error, "error");
+          }
+        } catch (error) {
+          console.error("Password change error:", error);
+          showAlert("passwordAlert", "Failed to change password", "error");
+        }
+      }
+
+      function showAlert(alertId, message, type) {
+        const alert = document.getElementById(alertId);
+        alert.textContent = message;
+        alert.className = `alert alert-${type} show`;
+        setTimeout(() => {
+          alert.classList.remove("show");
+        }, 5000);
+      }
+
+      // Navigation
+      function showSection(section) {
+        document
+          .querySelectorAll(".content-section")
+          .forEach((s) => s.classList.remove("active"));
+        document
+          .querySelectorAll(".nav-item")
+          .forEach((i) => i.classList.remove("active"));
+
+        document.getElementById(section).classList.add("active");
+        event.target.closest(".nav-item").classList.add("active");
+
+        const titles = {
+          dashboard: "Dashboard",
+          products: "Products",
+          inventory: "Inventory Management",
+          sales: "Sales Orders",
+          customers: "Customers",
+          suppliers: "Suppliers",
+          activity: "Activity Log",
+          settings: "Settings",
+        };
+        document.getElementById("page-title").textContent = titles[section];
+
+        loadSectionData(section);
+      }
+
+      function loadSectionData(section) {
+        switch (section) {
+          case "dashboard":
+            loadDashboard();
+            loadLowStock();
+            loadRecentActivity();
+            break;
+          case "products":
+            loadProducts();
+            break;
+          case "inventory":
+            loadInventory();
+            break;
+          case "sales":
+            loadSalesOrders();
+            break;
+          case "customers":
+            loadCustomers();
+            break;
+          case "suppliers":
+            loadSuppliers();
+            break;
+          case "activity":
+            loadActivityLogs();
+            break;
+        }
+      }
+
+      // Dashboard
+      async function loadDashboard() {
+        try {
+          const response = await fetch(`${API_URL}/dashboard`, {
+            credentials: "include",
+          });
+          const data = await response.json();
+
+          document.getElementById("total-products").textContent =
+            data.total_products;
+          document.getElementById(
+            "inventory-value"
+          ).textContent = `${data.inventory_value.toFixed(2)}`;
+          document.getElementById("low-stock").textContent =
+            data.low_stock_count;
+          document.getElementById("pending-orders").textContent =
+            data.pending_orders;
+        } catch (error) {
+          console.error("Error loading dashboard:", error);
+        }
+      }
+
+      async function loadLowStock() {
+        try {
+          const response = await fetch(`${API_URL}/low-stock`, {
+            credentials: "include",
+          });
+          const items = await response.json();
+
+          const tbody = document.getElementById("low-stock-table");
+          if (items.length === 0) {
+            tbody.innerHTML =
+              '<tr><td colspan="5" style="text-align: center; padding: 20px;">No low stock items</td></tr>';
+            return;
+          }
+
+          tbody.innerHTML = items
+            .map(
+              (item) => `
+                    <tr>
+                        <td>${item.name}</td>
+                        <td>${item.sku}</td>
+                        <td class="low-stock">${item.stock}</td>
+                        <td>${item.reorder_level}</td>
+                        <td><span class="badge badge-danger">Low Stock</span></td>
+                    </tr>
+                `
+            )
+            .join("");
+        } catch (error) {
+          console.error("Error loading low stock:", error);
+        }
+      }
+
+      async function loadRecentActivity() {
+        try {
+          const response = await fetch(`${API_URL}/dashboard`, {
+            credentials: "include",
+          });
+          const data = await response.json();
+
+          const container = document.getElementById("recent-activity");
+          if (!data.recent_activity || data.recent_activity.length === 0) {
+            container.innerHTML =
+              '<p style="text-align: center; padding: 20px;">No recent activity</p>';
+            return;
+          }
+
+          container.innerHTML = data.recent_activity
+            .map(
+              (log) => `
+                    <div class="activity-item">
+                        <div class="activity-icon">📝</div>
+                        <div class="activity-details">
+                            <div class="activity-action">${log.action.replace(
+                              /_/g,
+                              " "
+                            )}</div>
+                            <div>${log.details || "No details"}</div>
+                            <div class="activity-time">${new Date(
+                              log.created_at
+                            ).toLocaleString()} - ${log.first_name} ${
+                log.last_name
+              }</div>
+                        </div>
+                    </div>
+                `
+            )
+            .join("");
+        } catch (error) {
+          console.error("Error loading recent activity:", error);
+        }
+      }
+
+      // Products
+      async function loadProducts() {
+        try {
+          const response = await fetch(`${API_URL}/products`, {
+            credentials: "include",
+          });
+          const products = await response.json();
+
+          const tbody = document.getElementById("products-table");
+          tbody.innerHTML = products
+            .map(
+              (p) => `
+                    <tr>
+                        <td>${p.name}</td>
+                        <td>${p.sku}</td>
+                        <td>${p.cost_price.toFixed(2)}</td>
+                        <td>${p.unit_price.toFixed(2)}</td>
+                        <td ${
+                          p.stock <= p.reorder_level ? 'class="low-stock"' : ""
+                        }>${p.stock}</td>
+                        <td>${p.reorder_level}</td>
+                        <td>${p.created_by_username || "System"}</td>
+                        <td class="action-buttons">
+                            <button class="btn btn-sm btn-primary" onclick="editProduct(${
+                              p.id
+                            })">Edit</button>
+                            <button class="btn btn-sm btn-danger" onclick="deleteProduct(${
+                              p.id
+                            })">Delete</button>
+                        </td>
+                    </tr>
+                `
+            )
+            .join("");
+        } catch (error) {
+          console.error("Error loading products:", error);
+        }
+      }
+
+      function openProductModal(id = null) {
+        document.getElementById("productModal").classList.add("active");
+        document.getElementById("productForm").reset();
+        document.getElementById("product-id").value = "";
+        document.getElementById("product-modal-title").textContent =
+          "Add Product";
+      }
+
+      function closeProductModal() {
+        document.getElementById("productModal").classList.remove("active");
+      }
+
+      async function saveProduct(event) {
+        event.preventDefault();
+
+        const productId = document.getElementById("product-id").value;
+        const productData = {
+          name: document.getElementById("product-name").value,
+          sku: document.getElementById("product-sku").value,
+          cost_price: parseFloat(document.getElementById("product-cost").value),
+          unit_price: parseFloat(
+            document.getElementById("product-price").value
+          ),
+          stock: parseInt(document.getElementById("product-stock").value),
+          reorder_level: parseInt(
+            document.getElementById("product-reorder").value
+          ),
+          warehouse_id: parseInt(
+            document.getElementById("product-warehouse").value
+          ),
+        };
+
+        try {
+          const url = productId
+            ? `${API_URL}/products/${productId}`
+            : `${API_URL}/products`;
+          const method = productId ? "PUT" : "POST";
+
+          const response = await fetch(url, {
+            method: method,
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+            body: JSON.stringify(productData),
+          });
+
+          const result = await response.json();
+
+          if (result.success) {
+            closeProductModal();
+            loadProducts();
+            alert("Product saved successfully!");
+          } else {
+            alert("Error: " + result.error);
+          }
+        } catch (error) {
+          console.error("Error saving product:", error);
+          alert("Error saving product");
+        }
+      }
+
+      async function deleteProduct(id) {
+        if (!confirm("Are you sure you want to delete this product?")) return;
+
+        try {
+          const response = await fetch(`${API_URL}/products/${id}`, {
+            method: "DELETE",
+            credentials: "include",
+          });
+          const result = await response.json();
+
+          if (result.success) {
+            loadProducts();
+            alert("Product deleted successfully!");
+          }
+        } catch (error) {
+          console.error("Error deleting product:", error);
+        }
+      }
+
+      // Inventory
+      async function loadInventory() {
+        try {
+          const response = await fetch(`${API_URL}/products`, {
+            credentials: "include",
+          });
+          const products = await response.json();
+
+          const tbody = document.getElementById("inventory-table");
+          tbody.innerHTML = products
+            .map(
+              (p) => `
+                    <tr>
+                        <td>${p.name}</td>
+                        <td>${p.sku}</td>
+                        <td ${
+                          p.stock <= p.reorder_level ? 'class="low-stock"' : ""
+                        }>${p.stock}</td>
+                        <td>${p.reorder_level}</td>
+                        <td>
+                            ${
+                              p.stock <= p.reorder_level
+                                ? '<span class="badge badge-danger">Low Stock</span>'
+                                : '<span class="badge badge-success">In Stock</span>'
+                            }
+                        </td>
+                        <td>
+                            <button class="btn btn-sm btn-success" onclick="adjustStock(${
+                              p.id
+                            }, 'add')">+ Add</button>
+                            <button class="btn btn-sm btn-danger" onclick="adjustStock(${
+                              p.id
+                            }, 'remove')">- Remove</button>
+                        </td>
+                    </tr>
+                `
+            )
+            .join("");
+        } catch (error) {
+          console.error("Error loading inventory:", error);
+        }
+      }
+
+      async function adjustStock(productId, action) {
+        const qty = prompt(`Enter quantity to ${action}:`);
+        if (!qty || isNaN(qty)) return;
+
+        try {
+          const response = await fetch(`${API_URL}/products/${productId}`, {
+            credentials: "include",
+          });
+          const product = await response.json();
+
+          const newStock =
+            action === "add"
+              ? product.stock + parseInt(qty)
+              : product.stock - parseInt(qty);
+
+          if (newStock < 0) {
+            alert("Stock cannot be negative!");
+            return;
+          }
+
+          product.stock = newStock;
+
+          const updateResponse = await fetch(
+            `${API_URL}/products/${productId}`,
+            {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              credentials: "include",
+              body: JSON.stringify(product),
+            }
+          );
+
+          const result = await updateResponse.json();
+
+          if (result.success) {
+            loadInventory();
+            loadDashboard();
+            alert("Stock updated successfully!");
+          }
+        } catch (error) {
+          console.error("Error adjusting stock:", error);
+        }
+      }
+
+      // Sales Orders
+      async function loadSalesOrders() {
+        try {
+          const response = await fetch(`${API_URL}/sales-orders`, {
+            credentials: "include",
+          });
+          const orders = await response.json();
+
+          const tbody = document.getElementById("sales-table");
+          tbody.innerHTML = orders
+            .map(
+              (o) => `
+                    <tr>
+                        <td>${o.order_number}</td>
+                        <td>${o.customer_name}</td>
+                        <td>${o.total.toFixed(2)}</td>
+                        <td><span class="badge badge-${getStatusClass(
+                          o.status
+                        )}">${o.status}</span></td>
+                        <td>${new Date(o.created_at).toLocaleDateString()}</td>
+                        <td>${o.created_by_username || "System"}</td>
+                    </tr>
+                `
+            )
+            .join("");
+        } catch (error) {
+          console.error("Error loading sales orders:", error);
+        }
+      }
+
+      function getStatusClass(status) {
+        const classes = {
+          Pending: "warning",
+          Confirmed: "info",
+          Shipped: "info",
+          Delivered: "success",
+          Cancelled: "danger",
+        };
+        return classes[status] || "info";
+      }
+
+      async function openSalesModal() {
+        document.getElementById("salesModal").classList.add("active");
+
+        const response = await fetch(`${API_URL}/customers`, {
+          credentials: "include",
+        });
+        const customers = await response.json();
+
+        const select = document.getElementById("sales-customer");
+        select.innerHTML =
+          '<option value="">Select Customer</option>' +
+          customers
+            .map((c) => `<option value="${c.id}">${c.name}</option>`)
+            .join("");
+      }
+
+      function closeSalesModal() {
+        document.getElementById("salesModal").classList.remove("active");
+      }
+
+      async function saveSalesOrder(event) {
+        event.preventDefault();
+
+        const orderData = {
+          customer_id: parseInt(
+            document.getElementById("sales-customer").value
+          ),
+          total: parseFloat(document.getElementById("sales-total").value),
+          status: document.getElementById("sales-status").value,
+        };
+
+        try {
+          const response = await fetch(`${API_URL}/sales-orders`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+            body: JSON.stringify(orderData),
+          });
+
+          const result = await response.json();
+
+          if (result.success) {
+            closeSalesModal();
+            loadSalesOrders();
+            loadDashboard();
+            alert(
+              "Sales order created successfully! Order #: " +
+                result.order_number
+            );
+          }
+        } catch (error) {
+          console.error("Error creating sales order:", error);
+          alert("Error creating sales order");
+        }
+      }
+
+      // Customers
+      async function loadCustomers() {
+        try {
+          const response = await fetch(`${API_URL}/customers`, {
+            credentials: "include",
+          });
+          const customers = await response.json();
+
+          const tbody = document.getElementById("customers-table");
+          tbody.innerHTML = customers
+            .map(
+              (c) => `
+                    <tr>
+                        <td>${c.name}</td>
+                        <td>${c.email || "-"}</td>
+                        <td>${c.phone || "-"}</td>
+                        <td>${c.city || "-"}</td>
+                        <td>${new Date(c.created_at).toLocaleDateString()}</td>
+                    </tr>
+                `
+            )
+            .join("");
+        } catch (error) {
+          console.error("Error loading customers:", error);
+        }
+      }
+
+      function openCustomerModal() {
+        document.getElementById("customerModal").classList.add("active");
+      }
+
+      function closeCustomerModal() {
+        document.getElementById("customerModal").classList.remove("active");
+      }
+
+      async function saveCustomer(event) {
+        event.preventDefault();
+
+        const customerData = {
+          name: document.getElementById("customer-name").value,
+          email: document.getElementById("customer-email").value,
+          phone: document.getElementById("customer-phone").value,
+          city: document.getElementById("customer-city").value,
+          address: document.getElementById("customer-address").value,
+        };
+
+        try {
+          const response = await fetch(`${API_URL}/customers`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+            body: JSON.stringify(customerData),
+          });
+
+          const result = await response.json();
+
+          if (result.success) {
+            closeCustomerModal();
+            loadCustomers();
+            alert("Customer added successfully!");
+          } else {
+            alert("Error: " + result.error);
+          }
+        } catch (error) {
+          console.error("Error saving customer:", error);
+          alert("Error saving customer");
+        }
+      }
+
+      // Suppliers
+      async function loadSuppliers() {
+        try {
+          const response = await fetch(`${API_URL}/suppliers`, {
+            credentials: "include",
+          });
+          const suppliers = await response.json();
+
+          const tbody = document.getElementById("suppliers-table");
+          tbody.innerHTML = suppliers
+            .map(
+              (s) => `
+                    <tr>
+                        <td>${s.name}</td>
+                        <td>${s.email || "-"}</td>
+                        <td>${s.phone || "-"}</td>
+                        <td>${s.city || "-"}</td>
+                    </tr>
+                `
+            )
+            .join("");
+        } catch (error) {
+          console.error("Error loading suppliers:", error);
+        }
+      }
+
+      // Activity Logs
+      async function loadActivityLogs() {
+        try {
+          const response = await fetch(`${API_URL}/activity-logs`, {
+            credentials: "include",
+          });
+          const logs = await response.json();
+
+          const container = document.getElementById("activity-logs");
+          if (logs.length === 0) {
+            container.innerHTML =
+              '<p style="text-align: center; padding: 20px;">No activity logs</p>';
+            return;
+          }
+
+          container.innerHTML = logs
+            .map(
+              (log) => `
+                    <div class="activity-item">
+                        <div class="activity-icon">📝</div>
+                        <div class="activity-details">
+                            <div class="activity-action">${log.action.replace(
+                              /_/g,
+                              " "
+                            )}</div>
+                            <div>${log.details || "No details"}</div>
+                            <div class="activity-time">
+                                ${new Date(log.created_at).toLocaleString()} - 
+                                ${log.first_name} ${log.last_name} (${
+                log.username
+              }) - 
+                                IP: ${log.ip_address || "N/A"}
+                            </div>
+                        </div>
+                    </div>
+                `
+            )
+            .join("");
+        } catch (error) {
+          console.error("Error loading activity logs:", error);
+        }
+      }
+
+      // Product Search
+      document.addEventListener("DOMContentLoaded", () => {
+        const searchInput = document.getElementById("product-search");
+        if (searchInput) {
+          searchInput.addEventListener("input", function (e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const rows = document.querySelectorAll("#products-table tr");
+
+            rows.forEach((row) => {
+              const text = row.textContent.toLowerCase();
+              row.style.display = text.includes(searchTerm) ? "" : "none";
+            });
+          });
+        }
+      });
+    </script>
+  </body>
+</html>
